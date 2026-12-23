@@ -95,13 +95,13 @@ export const moments: Moment[] = [
 // ----------------------------- Gallery ---------------------------------------
 
 export const photos: Photo[] = [
-  { src: "/IMG_6990.jpeg", alt: "Sibling memory photo 1", caption: "Add a caption" },
-  { src: "/IMG_5995.jpeg", alt: "Sibling memory photo 2", caption: "Add a caption" },
-  { src: "/IMG_5997.jpeg", alt: "Sibling memory photo 3", caption: "Add a caption" },
-  { src: "/IMG_5921.jpeg", alt: "Sibling memory photo 4", caption: "Add a caption" },
-  { src: "/IMG_5861.jpeg", alt: "Sibling memory photo 5", caption: "Add a caption" },
-  { src: "/IMG_5852.jpeg", alt: "Sibling memory photo 6", caption: "Add a caption" },
-  { src: "/IMG_7027.jpeg", alt: "Sibling memory photo 7", caption: "Add a caption" },
+  { src: "/IMG_6990.jpeg", alt: "Sibling memory photo 1", caption: “this is one of the cutest pics i have if you i really love it that day we both made angry birds" },
+  { src: "/IMG_5995.jpeg", alt: "Sibling memory photo 2", caption: "this is the same exact day and me and you and u r style is cooking like always my drawing better tho🤪" },
+  { src: "/IMG_5997.jpeg", alt: "Sibling memory photo 3", caption: "this is one of the funniest pics i have of both of us YOUR MOUTH IS BIGGER THAN A GORRILAS😂💔"},
+  { src: "/IMG_5921.jpeg", alt: "Sibling memory photo 4", caption: "KURD PARWAAAR BIZHI BARZANI😂❤️💛💚" },
+  { src: "/IMG_5861.jpeg", alt: "Sibling memory photo 5", caption: "my jacket was so tuff" },
+  { src: "/IMG_5852.jpeg", alt: "Sibling memory photo 6", caption: "if u were jst beside me instead of her that wouldve been PEAK" },
+  { src: "/IMG_7027.jpeg", alt: "Sibling memory photo 7", caption: "yes ik its ai BAS SOMEONE DDNT TRUST ME AND DDNT SEND HER PICS🗿still happy birthday alavyouu" },
 ];
 
 // ----------------------------- Things I love about you -----------------------
