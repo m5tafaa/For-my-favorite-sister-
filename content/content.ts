@@ -95,7 +95,7 @@ export const moments: Moment[] = [
 // ----------------------------- Gallery ---------------------------------------
 
 export const photos: Photo[] = [
-  { src: "/IMG_6990.jpeg", alt: "Sibling memory photo 1", caption: “this is one of the cutest pics i have if you i really love it that day we both made angry birds" },
+  { src: "/IMG_6990.jpeg", alt: "Sibling memory photo 1", caption: "this is one of the cutest pics i have if you i really love it that day we both made angry birds" },
   { src: "/IMG_5995.jpeg", alt: "Sibling memory photo 2", caption: "this is the same exact day and me and you and u r style is cooking like always my drawing better tho🤪" },
   { src: "/IMG_5997.jpeg", alt: "Sibling memory photo 3", caption: "this is one of the funniest pics i have of both of us YOUR MOUTH IS BIGGER THAN A GORRILAS😂💔"},
   { src: "/IMG_5921.jpeg", alt: "Sibling memory photo 4", caption: "KURD PARWAAAR BIZHI BARZANI😂❤️💛💚" },
