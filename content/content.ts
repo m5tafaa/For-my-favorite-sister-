@@ -121,17 +121,17 @@ export const vinylPlaylist: PlaylistTrack[] = [
   {
     title: "If We Have Each Other",
     artist: "Alec Benjamin",
-    uri: "",
+    uri: "https://www.youtube.com/watch?v=zcBbzCoIhoU",
   },
   {
     title: "You Get Me So High",
     artist: "The Neighbourhood",
-    uri: "",
+    uri: "https://www.youtube.com/watch?v=wD1wouWYrEI",
   },
   {
     title: "Lovesong",
     artist: "Adele",
-    uri: "",
+    uri: "https://www.youtube.com/watch?v=ONkFzWXi6so",
   },
 ];
 
