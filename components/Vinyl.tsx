@@ -6,32 +6,31 @@ import { vinylPlaylist } from "@/content/content";
 
 declare global {
   interface Window {
-    onSpotifyIframeApiReady: (api: SpotifyIFrameAPI) => void;
+    YT?: {
+      Player: new (
+        element: HTMLElement | string,
+        options: {
+          videoId: string;
+          playerVars?: Record<string, number>;
+          events?: {
+            onReady?: (event: { target: YTPlayer }) => void;
+            onStateChange?: (event: { data: number }) => void;
+          };
+        }
+      ) => YTPlayer;
+      PlayerState?: { PLAYING: number; PAUSED: number; ENDED: number };
+    };
+    onYouTubeIframeAPIReady?: () => void;
   }
 }
-interface SpotifyIFrameAPI {
-  createController(
-    element: HTMLElement,
-    options: { uri: string },
-    callback: (controller: SpotifyController) => void
-  ): void;
-}
-interface SpotifyPlaybackEvent {
-  data: { isPaused: boolean; position: number; duration: number; playingURI: string };
-}
-interface SpotifyController {
-  play(): void;
-  togglePlay(): void;
-  loadUri(uri: string): void;
-  seek(positionMs: number): void;
-  addListener(event: "playback_update", cb: (e: SpotifyPlaybackEvent) => void): void;
+
+interface YTPlayer {
+  playVideo(): void;
+  pauseVideo(): void;
+  loadVideoById(videoId: string): void;
   destroy(): void;
 }
 
-// tonearm angles (CSS rotate) — rough visual direction of each:
-// REST ≈ pointing left; OUTER (1st track) ≈ left and slightly down;
-// INNER (last track) keeps swinging down/inward, like a real turntable
-// needle advancing toward the center of the disc.
 const TONEARM_REST_ANGLE = 70;
 const TONEARM_OUTER_ANGLE = 50;
 const TONEARM_INNER_ANGLE = 31;
@@ -42,75 +41,97 @@ function tonearmAngleForTrack(index: number, total: number) {
   return TONEARM_OUTER_ANGLE + progress * (TONEARM_INNER_ANGLE - TONEARM_OUTER_ANGLE);
 }
 
+function extractYouTubeId(uri?: string): string {
+  if (!uri) return "";
+  const match = uri.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+  if (match) return match[1];
+  return /^[A-Za-z0-9_-]{11}$/.test(uri) ? uri : "";
+}
+
 export function Vinyl() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
-  const controllerRef = useRef<SpotifyController | null>(null);
+  const playerRef = useRef<YTPlayer | null>(null);
   const embedRef = useRef<HTMLDivElement>(null);
-  // Spotify resumes tracks from the saved position (same logic as podcasts);
-  // we store the uri we just requested so we can reset the position as soon as
-  // it starts playing — only once, so it doesn't interfere with pause/resume.
-  const pendingResetUriRef = useRef<string | null>(null);
   const currentTrack = vinylPlaylist[currentTrackIndex];
 
-  // disc rotation via useAnimationFrame — no snap/jump on pause/resume
   const rotation = useMotionValue(0);
   const rotationAccum = useRef(0);
   const isPlayingRef = useRef(false);
   useEffect(() => {
     isPlayingRef.current = isPlaying;
   }, [isPlaying]);
+
   useAnimationFrame((_t, delta) => {
     if (!isPlayingRef.current) return;
-    rotationAccum.current += delta * 0.072; // 360° / 5000ms
+    rotationAccum.current += delta * 0.072;
     rotation.set(rotationAccum.current);
   });
 
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://open.spotify.com/embed/iframe-api/v1";
-    script.async = true;
-    document.body.appendChild(script);
+    const firstId = extractYouTubeId(vinylPlaylist[0]?.uri);
 
-    window.onSpotifyIframeApiReady = (IFrameAPI) => {
-      if (!embedRef.current) return;
-      IFrameAPI.createController(
-        embedRef.current,
-        { uri: vinylPlaylist[0]?.uri || "spotify:track:2plbrEY59IikOBgBGLjaoe" },
-        (controller) => {
-          controllerRef.current = controller;
-          pendingResetUriRef.current = vinylPlaylist[0]?.uri ?? null;
-          setReady(true);
-          controller.addListener("playback_update", (e) => {
-            setIsPlaying(!e.data.isPaused);
-            const { playingURI, position } = e.data;
-            if (pendingResetUriRef.current && playingURI === pendingResetUriRef.current) {
-              pendingResetUriRef.current = null;
-              if (position > 1000) controller.seek(0);
-            }
-          });
-        }
-      );
+    const initPlayer = () => {
+      if (!embedRef.current || !window.YT?.Player || playerRef.current) return;
+      playerRef.current = new window.YT.Player(embedRef.current, {
+        videoId: firstId,
+        playerVars: { playsinline: 1 },
+        events: {
+          onReady: () => setReady(true),
+          onStateChange: (event) => {
+            const state = event.data;
+            const playing = window.YT?.PlayerState?.PLAYING ?? 1;
+            const paused = window.YT?.PlayerState?.PAUSED ?? 2;
+            const ended = window.YT?.PlayerState?.ENDED ?? 0;
+            if (state === playing) setIsPlaying(true);
+            if (state === paused || state === ended) setIsPlaying(false);
+          },
+        },
+      });
     };
 
+    if (window.YT?.Player) {
+      initPlayer();
+    } else {
+      const existing = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+      if (!existing) {
+        const script = document.createElement("script");
+        script.src = "https://www.youtube.com/iframe_api";
+        script.async = true;
+        document.body.appendChild(script);
+      }
+      const prevCallback = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        prevCallback?.();
+        initPlayer();
+      };
+    }
+
     return () => {
-      script.remove();
-      controllerRef.current?.destroy();
+      playerRef.current?.destroy();
+      playerRef.current = null;
     };
   }, []);
 
   function handlePlayPause() {
-    controllerRef.current?.togglePlay();
+    if (!playerRef.current) return;
+    if (isPlaying) {
+      playerRef.current.pauseVideo();
+    } else {
+      playerRef.current.playVideo();
+    }
   }
 
   function goToTrack(index: number) {
     const track = vinylPlaylist[index];
-    if (!track || !controllerRef.current) return;
-    pendingResetUriRef.current = track.uri;
-    controllerRef.current.loadUri(track.uri);
-    controllerRef.current.play();
+    if (!track || !playerRef.current) return;
+    const videoId = extractYouTubeId(track.uri);
     setCurrentTrackIndex(index);
+    if (videoId) {
+      playerRef.current.loadVideoById(videoId);
+      setIsPlaying(true);
+    }
   }
 
   function handlePrevious() {
@@ -124,7 +145,6 @@ export function Vinyl() {
   return (
     <section aria-label="Our playlist" className="py-24 px-6">
       <div className="max-w-sm mx-auto flex flex-col items-center gap-8">
-        {/* heading */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -134,26 +154,16 @@ export function Vinyl() {
         >
           <div className="flex items-center gap-3">
             <span className="block h-px w-10" style={{ background: "var(--rose)" }} />
-            <span
-              style={{
-                color: "var(--rose)",
-                fontFamily: "var(--font-fraunces)",
-                fontSize: "1.25rem",
-              }}
-            >
+            <span style={{ color: "var(--rose)", fontFamily: "var(--font-fraunces)", fontSize: "1.25rem" }}>
               ♫
             </span>
             <span className="block h-px w-10" style={{ background: "var(--rose)" }} />
           </div>
-          <h2
-            className="text-3xl sm:text-4xl text-center"
-            style={{ fontFamily: "var(--font-fraunces)", color: "var(--ink)" }}
-          >
+          <h2 className="text-3xl sm:text-4xl text-center" style={{ fontFamily: "var(--font-fraunces)", color: "var(--ink)" }}>
             Our playlist
           </h2>
         </motion.div>
 
-        {/* turntable */}
         <motion.div
           initial={{ opacity: 0, scale: 0.92 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -168,7 +178,6 @@ export function Vinyl() {
             boxShadow: "0 12px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06)",
           }}
         >
-          {/* platter recess — centered: (280-210)/2 = 35 */}
           <div
             style={{
               position: "absolute",
@@ -181,8 +190,6 @@ export function Vinyl() {
               boxShadow: "inset 0 4px 16px rgba(0,0,0,0.8)",
             }}
           />
-
-          {/* vinyl disc — centered: (280-196)/2 = 42 */}
           <motion.div
             style={{
               rotate: rotation,
@@ -200,7 +207,6 @@ export function Vinyl() {
               justifyContent: "center",
             }}
           >
-            {/* grooves */}
             {[20, 38, 56].map((inset) => (
               <div
                 key={inset}
@@ -213,7 +219,6 @@ export function Vinyl() {
                 }}
               />
             ))}
-            {/* label */}
             <div
               style={{
                 position: "relative",
@@ -227,17 +232,9 @@ export function Vinyl() {
                 boxShadow: "0 2px 8px rgba(0,0,0,0.4)",
               }}
             >
-              <span
-                style={{
-                  color: "white",
-                  fontFamily: "var(--font-caveat)",
-                  fontSize: "1.6rem",
-                  lineHeight: 1,
-                }}
-              >
+              <span style={{ color: "white", fontFamily: "var(--font-caveat)", fontSize: "1.6rem", lineHeight: 1 }}>
                 ♥
               </span>
-              {/* spindle hole */}
               <div
                 style={{
                   position: "absolute",
@@ -250,7 +247,6 @@ export function Vinyl() {
             </div>
           </motion.div>
 
-          {/* tonearm */}
           <motion.div
             animate={{
               rotate: isPlaying
@@ -271,16 +267,7 @@ export function Vinyl() {
           </motion.div>
         </motion.div>
 
-        {/* now playing */}
-        <div
-          style={{
-            minHeight: "2.6rem",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            textAlign: "center",
-          }}
-        >
+        <div style={{ minHeight: "2.6rem", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
           <AnimatePresence mode="wait">
             <motion.p
               key={currentTrackIndex}
@@ -297,7 +284,6 @@ export function Vinyl() {
           </AnimatePresence>
         </div>
 
-        {/* controls: previous / play-pause / next */}
         <div className="flex items-center justify-center gap-4">
           <motion.button
             onClick={handlePrevious}
@@ -315,7 +301,6 @@ export function Vinyl() {
               justifyContent: "center",
               cursor: ready ? "pointer" : "default",
               opacity: ready ? 1 : 0.6,
-              transition: "background 0.2s, opacity 0.2s",
             }}
             aria-label="Previous track"
           >
@@ -338,7 +323,6 @@ export function Vinyl() {
               justifyContent: "center",
               cursor: ready ? "pointer" : "default",
               boxShadow: "0 4px 16px rgba(201,96,90,0.3)",
-              transition: "background 0.2s",
             }}
             aria-label={isPlaying ? "Pause" : "Play"}
           >
@@ -361,7 +345,6 @@ export function Vinyl() {
               justifyContent: "center",
               cursor: ready ? "pointer" : "default",
               opacity: ready ? 1 : 0.6,
-              transition: "background 0.2s, opacity 0.2s",
             }}
             aria-label="Next track"
           >
@@ -369,22 +352,17 @@ export function Vinyl() {
           </motion.button>
         </div>
 
-        {/* spotify embed (headless playback engine — kept out of view).
-            separate wrapper: Spotify rewrites the styles of the element that
-            receives the controller, so it must stay "clean" and the visual
-            hiding lives on an outer element it doesn't touch. */}
+        {/* Keep YouTube iframe in DOM without clipPath hiding, which can block mobile playback */}
         <div
           aria-hidden="true"
           style={{
-            position: "absolute",
+            position: "fixed",
+            bottom: 0,
+            right: 0,
             width: 1,
             height: 1,
-            overflow: "hidden",
-            clipPath: "inset(50%)",
-            whiteSpace: "nowrap",
-            border: 0,
-            padding: 0,
-            margin: -1,
+            opacity: 0.01,
+            pointerEvents: "none",
           }}
         >
           <div ref={embedRef} />
@@ -396,46 +374,13 @@ export function Vinyl() {
 
 function TonearmSVG() {
   return (
-    <svg
-      width="70"
-      height="130"
-      viewBox="0 0 70 130"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {/* pivot base */}
+    <svg width="70" height="130" viewBox="0 0 70 130" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle cx="58" cy="10" r="9" fill="#4a3728" stroke="#6b5040" strokeWidth="1.5" />
       <circle cx="58" cy="10" r="4" fill="#2d1f1a" />
-      {/* arm */}
-      <path
-        d="M52 16 L18 108"
-        stroke="#8a7060"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M52 16 L18 108"
-        stroke="rgba(255,255,255,0.1)"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      {/* headshell */}
-      <path
-        d="M18 108 L10 118 L22 122 L26 112 Z"
-        fill="#5a4535"
-        stroke="#6b5040"
-        strokeWidth="1"
-      />
-      {/* stylus/needle */}
-      <line
-        x1="16"
-        y1="119"
-        x2="14"
-        y2="129"
-        stroke="#aaa"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
+      <path d="M52 16 L18 108" stroke="#8a7060" strokeWidth="4" strokeLinecap="round" />
+      <path d="M52 16 L18 108" stroke="rgba(255,255,255,0.1)" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M18 108 L10 118 L22 122 L26 112 Z" fill="#5a4535" stroke="#6b5040" strokeWidth="1" />
+      <line x1="16" y1="119" x2="14" y2="129" stroke="#aaa" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }
