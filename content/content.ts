@@ -2,9 +2,6 @@
 // -----------------------------------------------------------------------------
 // ALL of the site's content lives here. To customize the site, edit ONLY this
 // file — you never need to touch the components.
-//
-// This is a reusable template: replace the placeholder names, dates, photos,
-// list items and the letter below with your own, and the whole site updates.
 // -----------------------------------------------------------------------------
 
 // ----------------------------- Types -----------------------------------------
@@ -52,124 +49,92 @@ export interface PlaylistTrack {
 }
 
 // ----------------------------- Key dates -------------------------------------
-// These two dates drive the "days together" counter and two anchor milestones.
 
-/** When it all began — base for the days-together counter. */
-export const START_DATE = "2024-02-14";
+/** When it all began — base for the days-of-siblingship counter. */
+export const START_DATE = "2017-10-02";
 
-/** The day you made it official. */
-export const PROPOSAL_DATE = "2024-07-20";
+/** Second anchor milestone for the timeline. */
+export const PROPOSAL_DATE = "2023-01-11";
 
 // ----------------------------- Hero ------------------------------------------
 
 export const couple: Couple = {
-  you: "Partner One",
-  them: "Partner Two",
+  you: "Mustafa",
+  them: "YoYo (Yara)",
 };
 
 export const hero = {
   /** Short, sweet opening line shown under the names. */
-  tagline: "the story of us",
+  tagline: "days of siblingship",
   /** Date shown at the top (usually the start date). */
   displayedDate: START_DATE,
 };
 
 // ----------------------------- Timeline --------------------------------------
-// Add the moments that matter to you, in chronological order. Anchor moments
-// (anchor: true) are highlighted in pink — use them for the big milestones,
-// like the day you met or the day you made it official.
 
 export const moments: Moment[] = [
   {
     date: START_DATE,
     title: "The day we met",
-    description:
-      "Describe how it all started. Anchor moments like this one are highlighted in pink on the timeline.",
+    description: "Where our story as siblings officially started.",
     anchor: true,
   },
   {
-    date: "2024-03-22",
-    title: "Our first trip",
-    description:
-      "A regular moment. Write a short memory here — where you went, what you did, an inside joke.",
-  },
-  {
-    date: "2024-05-10",
-    title: "A favorite day",
-    description:
-      "Another everyday memory. Add as many of these as you like between the anchor milestones.",
+    date: "2019-09-06",
+    title: "Sharing food",
+    description: "One of our early memories together.",
   },
   {
     date: PROPOSAL_DATE,
-    title: "The day we made it official",
-    description:
-      "Your second anchor milestone — also highlighted in pink. Tell the story of this big moment.",
+    title: "Our first hug",
+    description: "A big milestone on the timeline.",
     anchor: true,
-  },
-  {
-    date: "2024-12-05",
-    title: "First holidays together",
-    description:
-      "Keep going — every moment you add here shows up as a card on the timeline.",
   },
 ];
 
 // ----------------------------- Gallery ---------------------------------------
-// Drop your images into /public/photos/ (e.g. 01.jpg) and reference them below.
-// Until you add images, the gallery shows a friendly "your photo here" frame,
-// so the layout never breaks while you build it out.
 
 export const photos: Photo[] = [
-  { src: "/photos/01.jpg", alt: "Describe this photo for accessibility", caption: "Add a caption" },
-  { src: "/photos/02.jpg", alt: "Describe this photo for accessibility", caption: "Add a caption" },
-  { src: "/photos/03.jpg", alt: "Describe this photo for accessibility", caption: "Add a caption" },
-  { src: "/photos/04.jpg", alt: "Describe this photo for accessibility", caption: "Add a caption" },
-  { src: "/photos/05.jpg", alt: "Describe this photo for accessibility", caption: "Add a caption" },
-  { src: "/photos/06.jpg", alt: "Describe this photo for accessibility", caption: "Add a caption" },
-  { src: "/photos/07.jpg", alt: "Describe this photo for accessibility", caption: "Add a caption" },
-  { src: "/photos/08.jpg", alt: "Describe this photo for accessibility", caption: "Add a caption" },
-  { src: "/photos/09.jpg", alt: "Describe this photo for accessibility", caption: "Add a caption" },
+  { src: "/photos/01.jpg", alt: "Sibling memory photo 1", caption: "Add a caption" },
+  { src: "/photos/02.jpg", alt: "Sibling memory photo 2", caption: "Add a caption" },
+  { src: "/photos/03.jpg", alt: "Sibling memory photo 3", caption: "Add a caption" },
+  { src: "/photos/04.jpg", alt: "Sibling memory photo 4", caption: "Add a caption" },
+  { src: "/photos/05.jpg", alt: "Sibling memory photo 5", caption: "Add a caption" },
+  { src: "/photos/06.jpg", alt: "Sibling memory photo 6", caption: "Add a caption" },
 ];
 
 // ----------------------------- Things I love about you -----------------------
-// One short line per reason. Add or remove as many as you like.
 
 export const thingsILove: ThingILove[] = [
   { emoji: "💛", text: "I love how kind you are" },
-  { emoji: "🔥", text: "I love how passionate you are" },
-  { emoji: "🌷", text: "I love how hard you try" },
-  { emoji: "✨", text: "I love how talented you are" },
-  { emoji: "🫶", text: "I love how caring you are" },
   { emoji: "😂", text: "I love how funny you are" },
-  { emoji: "🧠", text: "I love how smart you are" },
-  { emoji: "😍", text: "I love how beautiful you are" },
-  { emoji: "💖", text: "I love how loving you are" },
-  { emoji: "🌈", text: "I love how authentic you are" },
-  { emoji: "🌻", text: "I love how joyful you are" },
-  { emoji: "🤍", text: "I love your hugs" },
+  { emoji: "🫶", text: "I love how caring you are" },
+  { emoji: "✨", text: "I love how talented you are" },
+  { emoji: "🤍", text: "I love our sibling bond" },
+  { emoji: "🔥", text: "I love how real you are" },
 ];
 
 // ----------------------------- Vinyl playlist --------------------------------
-// A hand-curated list, in the same order as your Spotify playlist. The vinyl
-// player uses this list to play and navigate between tracks — it does not query
-// the Spotify API by name.
-//
-// To fill it in: on Spotify, click a track's "..." > Share > Copy Song Link.
-// Take the ID from the URL (https://open.spotify.com/track/<ID>) and write it
-// as "spotify:track:<ID>" (no parameters after the ID). The sample tracks below
-// are public songs — replace them with the ones that mean something to you.
 
 export const vinylPlaylist: PlaylistTrack[] = [
-  { title: "Die With A Smile", artist: "Lady Gaga, Bruno Mars", uri: "spotify:track:2plbrEY59IikOBgBGLjaoe" },
-  { title: "Daylight", artist: "Taylor Swift", uri: "spotify:track:1fzAuUVbzlhZ1lJAx9PtY6" },
-  { title: "DAISIES", artist: "Justin Bieber", uri: "spotify:track:5BZsQlgw21vDOAjoqkNgKb" },
-  { title: "Cha Cha Cha", artist: "Bruno Mars", uri: "spotify:track:6QletrrmpkUpeJkipX9pgf" },
+  {
+    title: "If We Have Each Other",
+    artist: "Alec Benjamin",
+    uri: "",
+  },
+  {
+    title: "You Get Me So High",
+    artist: "The Neighbourhood",
+    uri: "",
+  },
+  {
+    title: "Lovesong",
+    artist: "Adele",
+    uri: "",
+  },
 ];
 
-// ----------------------------- Date voucher (spin wheels) --------------------
-// A sequence of wheels that draw, one by one, how your next date will go.
-// Each item becomes a wheel in the listed order; the combined results form the
-// final "date voucher", which can be downloaded as a PDF.
+// ----------------------------- YoYo Hangout Pass (spin wheels) ---------------
 
 export interface DateVoucherStep {
   question: string;
@@ -196,17 +161,11 @@ export const dateVoucherSteps: DateVoucherStep[] = [
 ];
 
 // ----------------------------- The letter ------------------------------------
-// The site simply renders the text below. Write your own letter here.
 
-export const LETTER = `Dear [their name],
+export const LETTER = `DEAR YoYo
 
-This is where your letter goes. Write from the heart — the site renders this
-text exactly as you type it, in a handwritten font, inside an envelope that
-opens when the reader clicks "Open".
+Ive loved you for around 3,380 days and guess what? I do not regret a single picosecond matter facts ive had the best moments in my life with you in these days and im really gladd i had them and im happy for everything we did and i will make that number stretch as much as possible inshallah and im always here for you twin your big bro mustafa😎 whatever you want need jst tell me and i pinky promise i will do my best to do that thing for you and im really sorry if i ever made u sad or mad or anything negative and i ddnt know and u kept it for i r self im really sorry i never mean to make you feel worse or bad i always do my best to make u happy whenever i did make u sad or mad it was jst a mistake that i wanted to make you laugh or was just kidding and if anything happens to u RUN to meee i will always love you YO YO 🤍🤍
 
-Tell them what they mean to you. Mention the little things, the inside jokes,
-the moments that made you fall. There are no rules here — just make it yours.
+WITH HUGE MASSIVE INSANE LOVE YOU
 
-With all my love,
-
-[your name]`;
+MUSTAFA ZA KING😎🤍`;
