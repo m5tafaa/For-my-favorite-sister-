@@ -95,12 +95,13 @@ export const moments: Moment[] = [
 // ----------------------------- Gallery ---------------------------------------
 
 export const photos: Photo[] = [
-  { src: "/photos/01.jpg", alt: "Sibling memory photo 1", caption: "Add a caption" },
-  { src: "/photos/02.jpg", alt: "Sibling memory photo 2", caption: "Add a caption" },
-  { src: "/photos/03.jpg", alt: "Sibling memory photo 3", caption: "Add a caption" },
-  { src: "/photos/04.jpg", alt: "Sibling memory photo 4", caption: "Add a caption" },
-  { src: "/photos/05.jpg", alt: "Sibling memory photo 5", caption: "Add a caption" },
-  { src: "/photos/06.jpg", alt: "Sibling memory photo 6", caption: "Add a caption" },
+  { src: "/IMG_6990.jpeg", alt: "Sibling memory photo 1", caption: "Add a caption" },
+  { src: "/IMG_5995.jpeg", alt: "Sibling memory photo 2", caption: "Add a caption" },
+  { src: "/IMG_5997.jpeg", alt: "Sibling memory photo 3", caption: "Add a caption" },
+  { src: "/IMG_5921.jpeg", alt: "Sibling memory photo 4", caption: "Add a caption" },
+  { src: "/IMG_5861.jpeg", alt: "Sibling memory photo 5", caption: "Add a caption" },
+  { src: "/IMG_5852.jpeg", alt: "Sibling memory photo 6", caption: "Add a caption" },
+  { src: "/IMG_7027.jpeg", alt: "Sibling memory photo 7", caption: "Add a caption" },
 ];
 
 // ----------------------------- Things I love about you -----------------------
